@@ -121,28 +121,33 @@ If omitted, the proxy configured in `vite.config.js` handles API requests in dev
 
 This project includes a `render.yaml` for deploying on Render.
 
-### Deploy Backend First
+### Deploy Manually (Recommended — easiest to get right)
 
-1. Go to [dashboard.render.com](https://dashboard.render.com) and click **New +** → **Blueprint**
-2. Connect your GitHub repo (`Sayeed613/Avidus-Assessment`)
-3. Select the `feature/role-based-access` branch
-4. Render will read `render.yaml` and create both services
-5. **Before deploying**, set the env vars with `sync: false`:
-   - Backend: `MONGODB_URI` (your Atlas connection string), `JWT_SECRET` (a secure random string)
-   - Frontend: `VITE_API_URL` (the backend's Render URL, e.g. `https://task-manager-backend.onrender.com/api`)
-6. Deploy
+Deploy the backend first so it gets a URL, then deploy the frontend with that URL.
 
-### Deploy Manually (Alternative)
-
-#### Backend Web Service
-1. Click **New +** → **Web Service**
-2. Connect repo → branch `feature/role-based-access` → root dir `backend`
+#### 1. Backend Web Service
+1. Go to [dashboard.render.com](https://dashboard.render.com) → **New +** → **Web Service**
+2. Connect your GitHub repo → branch `feature/role-based-access` → root dir `backend`
 3. Build: `npm install` | Start: `node server.js`
-4. Add env vars: `MONGODB_URI`, `JWT_SECRET`, `JWT_EXPIRY`
+4. Add env vars:
+   - `MONGODB_URI` — your Atlas connection string
+   - `JWT_SECRET` — a secure random string (e.g. `openssl rand -hex 32`)
+   - `JWT_EXPIRY` — `7d`
+5. Deploy. Once done, note the URL (e.g. `https://task-manager-backend.onrender.com`)
 
-#### Frontend Static Site
-1. Click **New +** → **Static Site**
+#### 2. Frontend Static Site
+1. **New +** → **Static Site**
 2. Connect repo → branch `feature/role-based-access` → root dir `frontend`
 3. Build: `npm install && npm run build` | Publish: `dist`
-4. Add env var: `VITE_API_URL` (your backend's Render URL + `/api`)
-5. SPA routing is handled by `public/_redirects`
+4. Add env var: `VITE_API_URL=https://your-backend-url.onrender.com/api`
+5. SPA routing is handled by `public/_redirects` — no additional config needed.
+6. Deploy. The frontend will be live at its own Render URL.
+
+### Blueprint Deploy (Alternative)
+
+A `render.yaml` is included for one-click setup via Render Blueprint, but note the ordering:
+1. **New +** → **Blueprint** → connect repo → branch `feature/role-based-access`
+2. Render reads `render.yaml` and creates both services
+3. **Before deploying**, set `MONGODB_URI` and `JWT_SECRET` for the backend
+4. Deploy — the backend deploys but the frontend build will fail (no backend URL yet)
+5. After backend is live, **redeploy the frontend** with `VITE_API_URL` set to your backend's URL
