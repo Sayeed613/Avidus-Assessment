@@ -116,3 +116,33 @@ Create `.env` in the `frontend/` directory:
 VITE_API_URL=http://localhost:5000/api
 ```
 If omitted, the proxy configured in `vite.config.js` handles API requests in development.
+
+## Deployment (Render)
+
+This project includes a `render.yaml` for deploying on Render.
+
+### Deploy Backend First
+
+1. Go to [dashboard.render.com](https://dashboard.render.com) and click **New +** → **Blueprint**
+2. Connect your GitHub repo (`Sayeed613/Avidus-Assessment`)
+3. Select the `feature/role-based-access` branch
+4. Render will read `render.yaml` and create both services
+5. **Before deploying**, set the env vars with `sync: false`:
+   - Backend: `MONGODB_URI` (your Atlas connection string), `JWT_SECRET` (a secure random string)
+   - Frontend: `VITE_API_URL` (the backend's Render URL, e.g. `https://task-manager-backend.onrender.com/api`)
+6. Deploy
+
+### Deploy Manually (Alternative)
+
+#### Backend Web Service
+1. Click **New +** → **Web Service**
+2. Connect repo → branch `feature/role-based-access` → root dir `backend`
+3. Build: `npm install` | Start: `node server.js`
+4. Add env vars: `MONGODB_URI`, `JWT_SECRET`, `JWT_EXPIRY`
+
+#### Frontend Static Site
+1. Click **New +** → **Static Site**
+2. Connect repo → branch `feature/role-based-access` → root dir `frontend`
+3. Build: `npm install && npm run build` | Publish: `dist`
+4. Add env var: `VITE_API_URL` (your backend's Render URL + `/api`)
+5. SPA routing is handled by `public/_redirects`
